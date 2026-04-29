@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lever">
+<meta name="theme-color" content="#0a0907">
+<title>Lever</title>
+
+<!-- Favicon: a single calm-teal orb on dark, matches the in-app orb -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230a0907'/%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0%25' stop-color='%23C5E5D6'/%3E%3Cstop offset='45%25' stop-color='%2388B5A1'/%3E%3Cstop offset='100%25' stop-color='%231D9E75' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='34' fill='url(%23g)'/%3E%3C/svg%3E">
+
+<!-- Apple touch icon: same orb, sized for iOS Add-to-Home-Screen -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%230a0907'/%3E%3Cdefs%3E%3CradialGradient id='h' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0%25' stop-color='%23C5E5D6'/%3E%3Cstop offset='40%25' stop-color='%2388B5A1' stop-opacity='0.85'/%3E%3Cstop offset='100%25' stop-color='%231D9E75' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='halo' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0%25' stop-color='%2388B5A1' stop-opacity='0.3'/%3E%3Cstop offset='100%25' stop-color='%2388B5A1' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='90' cy='90' r='90' fill='url(%23halo)'/%3E%3Ccircle cx='90' cy='90' r='62' fill='url(%23h)'/%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0907;
+    --bg-calm: #050f0c;
+    --bg-charge: #110704;
+    --ink: #ECE8E0;
+    --ink-mid: #8a857c;
+    --ink-low: #4a4640;
+    --rule: rgba(236, 232, 224, 0.08);
+    --rule-strong: rgba(236, 232, 224, 0.16);
+    --calm: #88B5A1;
+    --calm-deep: #1D9E75;
+    --calm-glow: rgba(136, 181, 161, 0.25);
+    --charge: #E8A14B;
+    --charge-deep: #BA7517;
+    --charge-glow: rgba(232, 161, 75, 0.25);
+    --serif: 'Instrument Serif', 'Times New Roman', serif;
+    --sans: 'Geist', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    --mono: 'Geist Mono', ui-monospace, 'SF Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-weight: 300;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  body {
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    transition: background 0.8s ease;
+  }
+
+  body.mode-calm { background: var(--bg-calm); }
+  body.mode-charge { background: var(--bg-charge); }
+
+  #app {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 24px 32px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+  }
+  .screen.active { opacity: 1; pointer-events: auto; }
+
+  /* ---------- HOME ---------- */
+  .home-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 8px;
+    padding-bottom: 32px;
+  }
+  .wordmark {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 26px;
+    letter-spacing: 0.5px;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .timeline {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--ink-mid);
+    letter-spacing: 0.3px;
+  }
+
+  .lever-cards {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    justify-content: center;
+    max-height: 480px;
+  }
+
+  .lever-card {
+    flex: 1;
+    border-radius: 24px;
+    padding: 28px 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    border: 0.5px solid var(--rule);
+  }
+  .lever-card:active { transform: scale(0.985); }
+
+  .lever-card.calm {
+    background: linear-gradient(135deg, #0e2820 0%, #061a14 100%);
+  }
+  .lever-card.charge {
+    background: linear-gradient(135deg, #2a1407 0%, #1a0e04 100%);
+  }
+
+  .card-arrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    opacity: 0.55;
+  }
+  .calm .card-arrow { color: var(--calm); }
+  .charge .card-arrow { color: var(--charge); }
+
+  .card-name {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 56px;
+    line-height: 0.95;
+    margin: 14px 0 8px;
+  }
+  .calm .card-name { color: var(--calm); }
+  .charge .card-name { color: var(--charge); }
+
+  .card-method {
+    font-size: 13px;
+    color: var(--ink-mid);
+    letter-spacing: 0.2px;
+  }
+
+  .home-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 24px;
+  }
+
+  .quick-sigh {
+    flex: 1;
+    background: transparent;
+    color: var(--ink-mid);
+    border: 0.5px solid var(--rule-strong);
+    border-radius: 999px;
+    padding: 14px 20px;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .quick-sigh:active { color: var(--ink); border-color: var(--ink-mid); }
+
+  .gear {
+    width: 44px;
+    height: 44px;
+    margin-left: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--ink-low);
+    transition: color 0.2s;
+  }
+  .gear:active { color: var(--ink-mid); }
+  .gear svg { width: 18px; height: 18px; }
+
+  /* ---------- READY / SAFETY ---------- */
+  .ready-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 4px;
+  }
+  .close-btn {
+    width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--ink-mid);
+    cursor: pointer;
+    margin-left: -10px;
+  }
+  .close-btn svg { width: 20px; height: 20px; }
+
+  .ready-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 4px;
+  }
+
+  .ready-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--ink-mid);
+    margin-bottom: 8px;
+  }
+  .ready-title {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 48px;
+    line-height: 1;
+    margin-bottom: 18px;
+  }
+  body.mode-calm .ready-title { color: var(--calm); }
+  body.mode-charge .ready-title { color: var(--charge); }
+
+  .ready-desc {
+    color: var(--ink-mid);
+    font-size: 15px;
+    line-height: 1.55;
+    margin-bottom: 36px;
+    max-width: 320px;
+  }
+
+  .duration-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .duration-pill {
+    flex: 1;
+    padding: 16px 8px;
+    border: 0.5px solid var(--rule-strong);
+    border-radius: 14px;
+    background: transparent;
+    color: var(--ink-mid);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 400;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  .duration-pill .dur-num {
+    display: block;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 22px;
+    color: var(--ink);
+    margin-bottom: 2px;
+    line-height: 1.1;
+  }
+  .duration-pill .dur-sub {
+    display: block;
+    font-size: 11px;
+    color: var(--ink-mid);
+    letter-spacing: 0.3px;
+  }
+  .duration-pill.selected {
+    border-color: var(--ink-mid);
+    background: rgba(236, 232, 224, 0.04);
+  }
+  body.mode-calm .duration-pill.selected { border-color: var(--calm); }
+  body.mode-charge .duration-pill.selected { border-color: var(--charge); }
+
+  .safety-block {
+    border-top: 0.5px solid var(--rule);
+    padding-top: 22px;
+    margin-bottom: 24px;
+  }
+  .safety-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--ink-mid);
+    margin-bottom: 14px;
+  }
+  .safety-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    cursor: pointer;
+  }
+  .safety-checkbox {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border: 0.5px solid var(--ink-low);
+    border-radius: 6px;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .safety-item.checked .safety-checkbox {
+    background: var(--charge);
+    border-color: var(--charge);
+  }
+  .safety-checkbox svg {
+    width: 12px; height: 12px;
+    opacity: 0;
+    color: #1a0e04;
+    transition: opacity 0.2s;
+  }
+  .safety-item.checked .safety-checkbox svg { opacity: 1; }
+  .safety-text {
+    font-size: 14px;
+    color: var(--ink-mid);
+    line-height: 1.45;
+  }
+  .safety-item.checked .safety-text { color: var(--ink); }
+
+  .start-btn {
+    width: 100%;
+    padding: 18px;
+    border: none;
+    border-radius: 16px;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 22px;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: var(--ink);
+    color: var(--bg);
+  }
+  body.mode-calm .start-btn { background: var(--calm); color: var(--bg-calm); }
+  body.mode-charge .start-btn { background: var(--charge); color: var(--bg-charge); }
+  .start-btn:disabled {
+    background: rgba(236, 232, 224, 0.08);
+    color: var(--ink-low);
+    cursor: not-allowed;
+  }
+  .start-btn:active:not(:disabled) { transform: scale(0.98); }
+
+  /* ---------- SESSION ---------- */
+  .session-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 4px;
+  }
+  .session-counter {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: var(--ink-mid);
+  }
+
+  .session-stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 0;
+  }
+
+  .orb-wrap {
+    width: 280px;
+    height: 280px;
+    max-width: 64vw;
+    max-height: 64vw;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .orb {
+    width: 100%;
+    height: 100%;
+    transform: scale(0.4);
+    transition: transform 1s cubic-bezier(0.4, 0, 0.4, 1);
+    will-change: transform;
+  }
+
+  .orb-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    color: var(--ink);
+    text-align: center;
+  }
+  .orb-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+  .orb-time {
+    font-family: var(--mono);
+    font-size: 18px;
+    margin-top: 4px;
+    letter-spacing: 1px;
+    opacity: 0.85;
+  }
+
+  .session-instruction {
+    margin-top: 32px;
+    text-align: center;
+    min-height: 56px;
+  }
+  .instr-primary {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 28px;
+    line-height: 1.1;
+    transition: opacity 0.5s, color 0.5s;
+  }
+  body.mode-calm .instr-primary { color: var(--calm); }
+  body.mode-charge .instr-primary { color: var(--charge); }
+  .instr-secondary {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--ink-mid);
+    letter-spacing: 0.3px;
+  }
+
+  .session-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding-top: 12px;
+  }
+  .progress-pips {
+    display: flex;
+    gap: 5px;
+  }
+  .pip {
+    width: 16px;
+    height: 2px;
+    border-radius: 2px;
+    background: rgba(236, 232, 224, 0.12);
+    transition: background 0.4s, width 0.4s;
+  }
+  .pip.done { background: rgba(236, 232, 224, 0.3); }
+  body.mode-calm .pip.active { background: var(--calm); width: 22px; }
+  body.mode-charge .pip.active { background: var(--charge); width: 22px; }
+  .session-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: var(--ink-low);
+    text-transform: uppercase;
+  }
+
+  /* ---------- COMPLETE ---------- */
+  .complete-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 16px;
+  }
+  .complete-mark {
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    border: 0.5px solid var(--ink-mid);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 28px;
+  }
+  .complete-mark svg { width: 24px; height: 24px; color: var(--ink); }
+  .complete-title {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 38px;
+    line-height: 1;
+    margin-bottom: 14px;
+  }
+  .complete-stat {
+    font-size: 14px;
+    color: var(--ink-mid);
+    line-height: 1.6;
+    max-width: 280px;
+  }
+  .complete-actions {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    padding-bottom: 8px;
+  }
+  .complete-actions button {
+    flex: 1;
+    padding: 16px;
+    border-radius: 14px;
+    border: 0.5px solid var(--rule-strong);
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .complete-actions button.primary {
+    border: none;
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  /* ---------- SETTINGS ---------- */
+  .settings-list {
+    display: flex;
+    flex-direction: column;
+    margin-top: 24px;
+  }
+  .settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 4px;
+    border-bottom: 0.5px solid var(--rule);
+  }
+  .settings-label {
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .settings-sub {
+    font-size: 12px;
+    color: var(--ink-mid);
+    margin-top: 2px;
+  }
+  .toggle {
+    width: 44px;
+    height: 26px;
+    border-radius: 999px;
+    background: rgba(236, 232, 224, 0.1);
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .toggle::after {
+    content: '';
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--ink);
+    transition: transform 0.2s;
+  }
+  .toggle.on { background: var(--calm-deep); }
+  .toggle.on::after { transform: translateX(18px); }
+
+  .settings-foot {
+    margin-top: auto;
+    padding-top: 24px;
+    text-align: center;
+    color: var(--ink-low);
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  /* ---------- ORB SCALE STATES (set by JS via class) ---------- */
+  /* Calm physiological sigh — peak at 1.15 emphasizes full inhale */
+  .orb.s-rest    { transform: scale(0.45); transition-duration: 0.5s; transition-timing-function: cubic-bezier(0.4, 0, 0.4, 1); }
+  .orb.s-in1     { transform: scale(0.88); transition-duration: 2.0s; transition-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  .orb.s-topoff  { transform: scale(1.15); transition-duration: 0.9s; transition-timing-function: cubic-bezier(0.2, 0, 0.4, 1); }
+  .orb.s-hold-in { transform: scale(1.15); transition-duration: 0.2s; }
+  .orb.s-out     { transform: scale(0.45); transition-duration: 5.5s; transition-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
+
+  /* Charge cyclic — full swing emphasizes each breath as a complete cycle */
+  .orb.s-cyc-in  { transform: scale(1.15); transition-duration: 1.0s; transition-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  .orb.s-cyc-out { transform: scale(0.45); transition-duration: 1.0s; transition-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  /* Hold (lungs empty) — small steady */
+  .orb.s-hold-empty { transform: scale(0.45); transition-duration: 1.5s; transition-timing-function: cubic-bezier(0.4, 0, 0.4, 1); }
+  /* Recovery */
+  .orb.s-recov-in   { transform: scale(1.15); transition-duration: 2.0s; transition-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  .orb.s-recov-hold { transform: scale(1.15); transition-duration: 0.2s; }
+  .orb.s-recov-out  { transform: scale(0.45); transition-duration: 3.0s; transition-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
+
+  /* Pre-roll subtle pulse — orb breathes gently to show the app is alive */
+  .orb.s-preroll-up   { transform: scale(0.55); transition-duration: 1.2s; transition-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
+  .orb.s-preroll-down { transform: scale(0.45); transition-duration: 1.2s; transition-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
+
+  /* Soft ambient pulse on hold */
+  @keyframes hold-shimmer {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.85; }
+  }
+  .orb.shimmering { animation: hold-shimmer 3s ease-in-out infinite; }
+
+  /* Banner / install hint */
+  .install-hint {
+    position: fixed;
+    bottom: calc(env(safe-area-inset-bottom) + 12px);
+    left: 16px; right: 16px;
+    background: rgba(236, 232, 224, 0.06);
+    border: 0.5px solid var(--rule-strong);
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 12px;
+    color: var(--ink-mid);
+    line-height: 1.4;
+    display: none;
+    z-index: 50;
+  }
+  .install-hint.show { display: block; }
+  .install-hint .dismiss {
+    float: right;
+    color: var(--ink-low);
+    font-size: 18px;
+    margin-left: 12px;
+    cursor: pointer;
+    line-height: 1;
+  }
+</style>
+</head>
+<body>
+
+<noscript>
+  <div style="position:fixed;inset:0;background:#0a0907;color:#ECE8E0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;z-index:9999;">
+    <div>
+      <div style="font-style:italic;font-size:32px;margin-bottom:12px;">lever</div>
+      <div style="color:#8a857c;font-size:14px;line-height:1.6;">A breath tool. JavaScript is required.<br>Enable it in your browser to continue.</div>
+    </div>
+  </div>
+</noscript>
+
+<div id="app">
+
+  <!-- ============ HOME ============ -->
+  <div class="screen" id="home" data-screen="home">
+    <div class="home-header">
+      <div class="wordmark">lever</div>
+      <div class="timeline" id="timeline">A breath tool</div>
+    </div>
+    <div class="lever-cards">
+      <div class="lever-card calm" data-action="open-ready" data-mode="calm">
+        <div class="card-arrow">↓ down</div>
+        <div>
+          <div class="card-name">Calm</div>
+          <div class="card-method">Physiological sigh</div>
+        </div>
+      </div>
+      <div class="lever-card charge" data-action="open-ready" data-mode="charge">
+        <div class="card-arrow">↑ up</div>
+        <div>
+          <div class="card-name">Charge</div>
+          <div class="card-method">Cyclic breath</div>
+        </div>
+      </div>
+    </div>
+    <div class="home-footer">
+      <button class="quick-sigh" data-action="quick-sigh">Quick sigh · 30s</button>
+      <div class="gear" data-action="open-settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ READY ============ -->
+  <div class="screen" id="ready" data-screen="ready">
+    <div class="ready-top">
+      <div class="close-btn" data-action="go-home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </div>
+      <div></div>
+    </div>
+    <div class="ready-content">
+      <div class="ready-eyebrow" id="ready-eyebrow">Calm · physiological sigh</div>
+      <div class="ready-title" id="ready-title">Calm</div>
+      <div class="ready-desc" id="ready-desc">Two inhales through the nose, one long exhale through the mouth. Repeat at your own pace.</div>
+
+      <div class="duration-row" id="duration-row"></div>
+
+      <div class="safety-block" id="safety-block" style="display: none;">
+        <div class="safety-label">Before you begin</div>
+        <div class="safety-item" data-safety="0">
+          <div class="safety-checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></div>
+          <div class="safety-text">I am not in or near water.</div>
+        </div>
+        <div class="safety-item" data-safety="1">
+          <div class="safety-checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></div>
+          <div class="safety-text">I am not driving or operating machinery.</div>
+        </div>
+        <div class="safety-item" data-safety="2">
+          <div class="safety-checkbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></div>
+          <div class="safety-text">I have no cardiovascular or seizure condition that makes hyperventilation unsafe for me.</div>
+        </div>
+      </div>
+
+      <button class="start-btn" id="start-btn" data-action="begin">Begin</button>
+    </div>
+  </div>
+
+  <!-- ============ SESSION ============ -->
+  <div class="screen" id="session" data-screen="session">
+    <div class="session-top">
+      <div class="close-btn" data-action="end-session">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </div>
+      <div class="session-counter" id="session-counter">—</div>
+    </div>
+    <div class="session-stage">
+      <div class="orb-wrap" id="orb-tap-target">
+        <svg class="orb s-rest" id="orb" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <!-- Core gradient: bright center, holds opacity until ~75%, then defined falloff at the rim -->
+            <radialGradient id="orb-grad-calm" cx="50%" cy="50%" r="50%">
+              <stop offset="0%"  stop-color="#D4ECDD" stop-opacity="1"/>
+              <stop offset="55%" stop-color="#88B5A1" stop-opacity="0.95"/>
+              <stop offset="85%" stop-color="#3FA889" stop-opacity="0.85"/>
+              <stop offset="100%" stop-color="#1D9E75" stop-opacity="0.55"/>
+            </radialGradient>
+            <radialGradient id="orb-grad-charge" cx="50%" cy="50%" r="50%">
+              <stop offset="0%"  stop-color="#FCE5BD" stop-opacity="1"/>
+              <stop offset="55%" stop-color="#E8A14B" stop-opacity="0.95"/>
+              <stop offset="85%" stop-color="#D08327" stop-opacity="0.85"/>
+              <stop offset="100%" stop-color="#BA7517" stop-opacity="0.55"/>
+            </radialGradient>
+            <!-- Halo: soft outer glow that extends past the core boundary -->
+            <radialGradient id="orb-halo-calm" cx="50%" cy="50%" r="50%">
+              <stop offset="60%"  stop-color="#88B5A1" stop-opacity="0"/>
+              <stop offset="80%"  stop-color="#88B5A1" stop-opacity="0.18"/>
+              <stop offset="100%" stop-color="#88B5A1" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="orb-halo-charge" cx="50%" cy="50%" r="50%">
+              <stop offset="60%"  stop-color="#E8A14B" stop-opacity="0"/>
+              <stop offset="80%"  stop-color="#E8A14B" stop-opacity="0.18"/>
+              <stop offset="100%" stop-color="#E8A14B" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <!-- Outer halo (soft outer glow) -->
+          <circle id="orb-halo" cx="100" cy="100" r="100" fill="url(#orb-halo-calm)"/>
+          <!-- Core body -->
+          <circle id="orb-core" cx="100" cy="100" r="80" fill="url(#orb-grad-calm)"/>
+          <!-- Defined rim — gives the orb a clear edge that anchors the breath visually -->
+          <circle id="orb-rim" cx="100" cy="100" r="80" fill="none" stroke="#A8D4BF" stroke-width="1.2" stroke-opacity="0.7"/>
+        </svg>
+        <div class="orb-text" id="orb-text"></div>
+      </div>
+      <div class="session-instruction">
+        <div class="instr-primary" id="instr-primary"></div>
+        <div class="instr-secondary" id="instr-secondary"></div>
+      </div>
+    </div>
+    <div class="session-bottom">
+      <div class="progress-pips" id="progress-pips"></div>
+      <div class="session-tag" id="session-tag"></div>
+    </div>
+  </div>
+
+  <!-- ============ COMPLETE ============ -->
+  <div class="screen" id="complete" data-screen="complete">
+    <div class="ready-top">
+      <div></div><div></div>
+    </div>
+    <div class="complete-content">
+      <div class="complete-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 6 9 17l-5-5"/></svg>
+      </div>
+      <div class="complete-title" id="complete-title">Done</div>
+      <div class="complete-stat" id="complete-stat"></div>
+    </div>
+    <div class="complete-actions">
+      <button data-action="repeat">Again</button>
+      <button class="primary" data-action="go-home">Home</button>
+    </div>
+  </div>
+
+  <!-- ============ SETTINGS ============ -->
+  <div class="screen" id="settings" data-screen="settings">
+    <div class="ready-top">
+      <div class="close-btn" data-action="go-home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </div>
+      <div></div>
+    </div>
+    <div class="ready-content">
+      <div class="ready-eyebrow">Settings</div>
+      <div class="ready-title" style="margin-bottom: 8px;">Preferences</div>
+      <div class="settings-list">
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Sound</div>
+            <div class="settings-sub">Soft tones on phase changes</div>
+          </div>
+          <div class="toggle" id="toggle-audio" data-toggle="audio"></div>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Haptics</div>
+            <div class="settings-sub">Subtle pulse on phase changes</div>
+          </div>
+          <div class="toggle" id="toggle-haptic" data-toggle="haptic"></div>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Reset safety acknowledgment</div>
+            <div class="settings-sub">Show the gate again next Charge session</div>
+          </div>
+          <button data-action="reset-safety" style="background: transparent; border: 0.5px solid var(--rule-strong); color: var(--ink-mid); padding: 8px 14px; border-radius: 10px; font-family: var(--sans); font-size: 12px; cursor: pointer;">Reset</button>
+        </div>
+      </div>
+      <div class="settings-foot">
+        Lever · two protocols, one decision.<br>
+        Physiological sigh and cyclic hyperventilation are well-established techniques discussed by Dr. Andrew Huberman and others.<br>
+        Not medical advice.
+      </div>
+    </div>
+  </div>
+
+  <!-- Install hint -->
+  <div class="install-hint" id="install-hint">
+    <span class="dismiss" data-action="dismiss-hint">×</span>
+    Tip: tap the share icon, then "Add to Home Screen" — runs fullscreen and works offline.
+  </div>
+
+</div>
+
+<script>
+//
+// ──────────────────────────────────────────────────────────────────────
+//  Lever — single-file breathing app
+// ──────────────────────────────────────────────────────────────────────
+//
+const $ = sel => document.querySelector(sel);
+const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+// ---------- State ----------
+const STORE_KEY = 'lever-v1';
+const defaultStore = {
+  safetyAcked: false,
+  audio: false,
+  haptic: false,
+  installHintSeen: false,
+  lastCalmIdx: 1,    // default 2 min
+  lastChargeIdx: 0,  // default 1 round
+  bestHold: 0,       // personal best hold in seconds
+};
+let store = loadStore();
+
+let currentMode = null;       // 'calm' | 'charge' | 'quick'
+let currentDuration = null;   // seconds for calm, rounds for charge
+let session = null;           // active session controller
+let wakeLock = null;
+let audioCtx = null;
+
+const calmOptions = [
+  { label: '30s',  sub: 'Quick',     cycles: 3,  sec: 30 },
+  { label: '2',    sub: 'Minutes',   cycles: 13, sec: 117 },
+  { label: '5',    sub: 'Minutes',   cycles: 33, sec: 297 },
+];
+const chargeOptions = [
+  { label: '1', sub: 'Round',  rounds: 1 },
+  { label: '2', sub: 'Rounds', rounds: 2 },
+  { label: '3', sub: 'Rounds', rounds: 3 },
+];
+
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return { ...defaultStore };
+    return { ...defaultStore, ...JSON.parse(raw) };
+  } catch { return { ...defaultStore }; }
+}
+function saveStore() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch {}
+}
+
+// ---------- Screen routing ----------
+function showScreen(name) {
+  $$('.screen').forEach(s => s.classList.toggle('active', s.dataset.screen === name));
+}
+
+function setMode(mode) {
+  currentMode = mode;
+  document.body.classList.remove('mode-calm', 'mode-charge');
+  if (mode === 'calm' || mode === 'quick') document.body.classList.add('mode-calm');
+  if (mode === 'charge') document.body.classList.add('mode-charge');
+
+  // Swap orb gradients and rim color
+  const core = document.getElementById('orb-core');
+  const halo = document.getElementById('orb-halo');
+  const rim  = document.getElementById('orb-rim');
+  const isCharge = mode === 'charge';
+  core.setAttribute('fill', isCharge ? 'url(#orb-grad-charge)' : 'url(#orb-grad-calm)');
+  halo.setAttribute('fill', isCharge ? 'url(#orb-halo-charge)' : 'url(#orb-halo-calm)');
+  if (rim) rim.setAttribute('stroke', isCharge ? '#F5C68A' : '#A8D4BF');
+}
+
+// ---------- Home setup ----------
+function updateTimeline() {
+  const h = new Date().getHours();
+  let phrase;
+  if (h < 5) phrase = 'Late night';
+  else if (h < 11) phrase = 'Morning';
+  else if (h < 14) phrase = 'Midday';
+  else if (h < 18) phrase = 'Afternoon';
+  else if (h < 22) phrase = 'Evening';
+  else phrase = 'Night';
+  $('#timeline').textContent = phrase;
+}
+
+// ---------- Ready screen ----------
+const safetyState = [false, false, false];
+
+function openReady(mode) {
+  setMode(mode);
+  const isCharge = mode === 'charge';
+  $('#ready-eyebrow').textContent = isCharge ? 'Charge · cyclic breath' : 'Calm · physiological sigh';
+  $('#ready-title').textContent = isCharge ? 'Charge' : 'Calm';
+  $('#ready-desc').textContent = isCharge
+    ? 'Twenty deep breaths, then exhale fully and hold lungs-empty as long as comfortable. One recovery breath. Repeat.'
+    : 'Two inhales through the nose, one long exhale through the mouth. Repeat at your own pace.';
+
+  buildDurations(mode);
+  const showSafety = isCharge && !store.safetyAcked;
+  $('#safety-block').style.display = showSafety ? 'block' : 'none';
+  if (showSafety) {
+    safetyState.fill(false);
+    $$('.safety-item').forEach(el => el.classList.remove('checked'));
+  }
+  refreshStartBtn();
+  showScreen('ready');
+}
+
+function buildDurations(mode) {
+  const row = $('#duration-row');
+  row.innerHTML = '';
+  const opts = mode === 'charge' ? chargeOptions : calmOptions;
+  const lastIdx = mode === 'charge' ? store.lastChargeIdx : store.lastCalmIdx;
+  opts.forEach((opt, i) => {
+    const el = document.createElement('button');
+    el.className = 'duration-pill' + (i === lastIdx ? ' selected' : '');
+    el.dataset.idx = i;
+    el.innerHTML = `<span class="dur-num">${opt.label}</span><span class="dur-sub">${opt.sub}</span>`;
+    el.addEventListener('click', () => {
+      $$('.duration-pill').forEach(p => p.classList.remove('selected'));
+      el.classList.add('selected');
+      if (mode === 'charge') store.lastChargeIdx = i; else store.lastCalmIdx = i;
+      saveStore();
+    });
+    row.appendChild(el);
+  });
+}
+
+function refreshStartBtn() {
+  const btn = $('#start-btn');
+  const isCharge = currentMode === 'charge';
+  const safetyOK = !isCharge || store.safetyAcked || safetyState.every(Boolean);
+  btn.disabled = !safetyOK;
+  btn.textContent = 'Begin';
+}
+
+// Safety toggling
+$$('.safety-item').forEach(item => {
+  item.addEventListener('click', () => {
+    const i = +item.dataset.safety;
+    safetyState[i] = !safetyState[i];
+    item.classList.toggle('checked', safetyState[i]);
+    refreshStartBtn();
+  });
+});
+
+// ---------- Session controller ----------
+function beginSession() {
+  primeAudio();  // iOS: AudioContext must init/resume in user-gesture context
+  if (currentMode === 'charge' && !store.safetyAcked) {
+    store.safetyAcked = true;
+    saveStore();
+  }
+  const idx = currentMode === 'charge' ? store.lastChargeIdx : store.lastCalmIdx;
+  if (currentMode === 'charge') {
+    runChargeSession(chargeOptions[idx].rounds);
+  } else {
+    runCalmSession(calmOptions[idx].cycles);
+  }
+}
+
+function beginQuickSigh() {
+  primeAudio();  // iOS: AudioContext must init/resume in user-gesture context
+  setMode('quick');
+  runCalmSession(3, true);
+}
+
+function buildPips(n, container) {
+  container.innerHTML = '';
+  for (let i = 0; i < n; i++) {
+    const el = document.createElement('div');
+    el.className = 'pip';
+    container.appendChild(el);
+  }
+}
+function setPipsActive(idx) {
+  $$('.pip').forEach((el, i) => {
+    el.classList.toggle('done', i < idx);
+    el.classList.toggle('active', i === idx);
+  });
+}
+
+function setOrbState(cls) {
+  const orb = $('#orb');
+  // SVG elements need setAttribute — direct .className = assignment silently fails
+  // because SVG.className is an SVGAnimatedString, not a string.
+  orb.setAttribute('class', 'orb ' + cls);
+}
+
+function setInstr(primary, secondary) {
+  $('#instr-primary').textContent = primary || '';
+  $('#instr-secondary').textContent = secondary || '';
+}
+function setOrbText(label, time) {
+  $('#orb-text').innerHTML = '';
+  if (label) {
+    const a = document.createElement('div'); a.className = 'orb-label'; a.textContent = label;
+    $('#orb-text').appendChild(a);
+  }
+  if (time) {
+    const b = document.createElement('div'); b.className = 'orb-time'; b.textContent = time;
+    $('#orb-text').appendChild(b);
+  }
+}
+
+async function acquireWakeLock() {
+  try {
+    if ('wakeLock' in navigator) {
+      wakeLock = await navigator.wakeLock.request('screen');
+    }
+  } catch {}
+}
+function releaseWakeLock() {
+  if (wakeLock) { try { wakeLock.release(); } catch {} wakeLock = null; }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && session && session.active) acquireWakeLock();
+});
+
+// Sound — iOS Safari requires AudioContext init/resume during a user gesture.
+// We init lazily in primeAudio() (called from Begin tap) and re-resume on each tap.
+function primeAudio() {
+  // Always called from a click handler (Begin button, settings toggle, etc.)
+  try {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  } catch {}
+}
+
+function tone(freq, dur = 0.3, vol = 0.04) {
+  if (!store.audio || !audioCtx) return;
+  // If suspended again (iOS may suspend during background), give up silently
+  if (audioCtx.state !== 'running') {
+    try { audioCtx.resume(); } catch {}
+  }
+  try {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    const t = audioCtx.currentTime;
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(vol, t + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.05);
+  } catch {}
+}
+function buzz(ms = 30) {
+  if (!store.haptic) return;
+  // iOS Safari 17.4+: <input type="checkbox" switch> fires native haptic when toggled.
+  // The element MUST be in layout (visible-but-off-screen), not hidden via opacity/display.
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (isIOS) {
+    try {
+      const inp = document.createElement('input');
+      inp.type = 'checkbox';
+      inp.setAttribute('switch', '');
+      // Off-screen but in layout — required for haptic to fire
+      inp.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:20px;height:20px;';
+      document.body.appendChild(inp);
+      // Toggle to fire haptic
+      inp.click();
+      // Clean up after the haptic has fired
+      setTimeout(() => { try { inp.remove(); } catch {} }, 100);
+    } catch {}
+    return;
+  }
+  // Android / desktop with vibration motors
+  if (navigator.vibrate) {
+    try { navigator.vibrate(ms); } catch {}
+  }
+}
+
+// ---------- CALM: physiological sigh ----------
+async function runCalmSession(cycles, isQuick = false) {
+  showScreen('session');
+  await acquireWakeLock();
+  $('#session-tag').textContent = isQuick ? 'Quick sigh · 3 cycles' : 'In · top · out';
+  $('#session-counter').textContent = `Cycle 1 / ${cycles}`;
+  buildPips(3, $('#progress-pips'));
+  setOrbText();
+
+  session = { active: true, mode: 'calm' };
+
+  // Pre-roll: gentle ready with a subtle orb pulse
+  setOrbState('s-preroll-up');
+  setInstr('Settle', 'Phone down, eyes soft');
+  await wait(1200);
+  if (session.active) setOrbState('s-preroll-down');
+  await wait(1200);
+
+  for (let c = 0; c < cycles; c++) {
+    if (!session.active) break;
+    $('#session-counter').textContent = `Cycle ${c + 1} / ${cycles}`;
+
+    // Phase 1: First inhale
+    setOrbState('s-in1');
+    setInstr('Breathe in', 'through the nose');
+    setPipsActive(0);
+    tone(220, 0.35); buzz(30);
+    await wait(2000);
+    if (!session.active) break;
+
+    // Phase 2: Top off
+    setOrbState('s-topoff');
+    setInstr('Top off', 'second small inhale');
+    setPipsActive(1);
+    tone(330, 0.25); buzz(20);
+    await wait(900);
+    if (!session.active) break;
+
+    // Brief hold full
+    setOrbState('s-hold-in');
+    await wait(200);
+    if (!session.active) break;
+
+    // Phase 3: Long exhale
+    setOrbState('s-out');
+    setInstr('Breathe out', 'slow, through the mouth');
+    setPipsActive(2);
+    tone(165, 0.5); buzz(40);
+    await wait(5500);
+    if (!session.active) break;
+
+    // Brief rest
+    setOrbState('s-rest');
+    await wait(400);
+  }
+
+  if (session.active) finishSession({
+    title: 'Done',
+    stat: isQuick ? 'Three sighs. Notice the difference.' : `${cycles} cycles complete.`,
+    repeatLabel: isQuick ? 'Again' : 'Again',
+  });
+}
+
+// ---------- CHARGE: cyclic hyperventilation + retention ----------
+async function runChargeSession(totalRounds) {
+  showScreen('session');
+  await acquireWakeLock();
+  $('#session-tag').textContent = 'Breaths · hold · recover';
+  buildPips(3, $('#progress-pips'));
+  setOrbText();
+
+  session = { active: true, mode: 'charge', holdReleased: false, holdElapsed: 0 };
+
+  // Tap-to-release listener
+  const orbTap = $('#orb-tap-target');
+  const tapHandler = () => {
+    if (session && session.holdAwaiting) session.holdReleased = true;
+  };
+  orbTap.addEventListener('click', tapHandler);
+
+  // Pre-roll countdown 5s with rotating reminders
+  setOrbState('s-rest');
+  const preRollLines = [
+    'Sit or lie down.',
+    'Not in or near water.',
+    'Not while driving.',
+    'Settle in.',
+    'Begin breathing on 1.',
+  ];
+  for (let n = 5; n > 0; n--) {
+    if (!session.active) break;
+    setInstr(String(n), preRollLines[5 - n]);
+    await wait(1000);
+  }
+
+  const holdTimes = [];
+
+  for (let r = 0; r < totalRounds; r++) {
+    if (!session.active) break;
+    $('#session-counter').textContent = `Round ${r + 1} / ${totalRounds}`;
+
+    // Phase 1: 20 deep breaths (~1s in / 1s out)
+    setPipsActive(0);
+    setInstr('Breathe', 'deep and full, 20 breaths');
+    for (let b = 0; b < 20; b++) {
+      if (!session.active) break;
+      setOrbState('s-cyc-in');
+      tone(260, 0.18); buzz(10);
+      $('#session-counter').textContent = `Round ${r + 1} / ${totalRounds} · ${b + 1}/20`;
+      await wait(1000);
+      setOrbState('s-cyc-out');
+      await wait(1000);
+    }
+    if (!session.active) break;
+
+    // Phase 2: Exhale fully and hold lungs empty
+    setOrbState('s-hold-empty');
+    $('#orb').classList.add('shimmering');
+    setPipsActive(1);
+    setInstr('Hold', 'lungs empty — tap orb to release');
+    session.holdAwaiting = true;
+    session.holdReleased = false;
+    const holdStart = Date.now();
+    while (session.active && !session.holdReleased) {
+      const t = Math.floor((Date.now() - holdStart) / 1000);
+      setOrbText('Hold', formatTime(t));
+      // Safety cap at 3 minutes
+      if (t >= 180) session.holdReleased = true;
+      await wait(200);
+    }
+    const holdSec = Math.floor((Date.now() - holdStart) / 1000);
+    holdTimes.push(holdSec);
+    session.holdAwaiting = false;
+    setOrbText();
+    $('#orb').classList.remove('shimmering');
+    if (!session.active) break;
+
+    // Phase 3: Recovery breath - deep inhale, hold ~15s, release
+    setPipsActive(2);
+    setOrbState('s-recov-in');
+    setInstr('Recovery breath', 'deep inhale, then hold');
+    tone(220, 0.4); buzz(40);
+    await wait(2000);
+    if (!session.active) break;
+
+    setOrbState('s-recov-hold');
+    const recovStart = Date.now();
+    for (let s = 15; s > 0; s--) {
+      if (!session.active) break;
+      setOrbText('Hold', formatTime(15 - s + 1) + ' / 0:15');
+      setInstr('Hold full', 'fifteen seconds');
+      await wait(1000);
+    }
+    if (!session.active) break;
+
+    setOrbText();
+    setOrbState('s-recov-out');
+    setInstr('Release', 'slow exhale');
+    tone(180, 0.4); buzz(30);
+    await wait(3000);
+    if (!session.active) break;
+
+    if (r < totalRounds - 1) {
+      setOrbState('s-rest');
+      setInstr('Breathe naturally', 'next round in a moment');
+      await wait(2500);
+    }
+  }
+
+  orbTap.removeEventListener('click', tapHandler);
+
+  if (session.active) {
+    const longest = Math.max(0, ...holdTimes);
+    const isNewBest = longest > store.bestHold;
+    if (isNewBest) { store.bestHold = longest; saveStore(); }
+    const roundsLine = `${totalRounds} round${totalRounds > 1 ? 's' : ''} complete.`;
+    const holdLine = isNewBest
+      ? `New longest hold: ${formatTime(longest)}.`
+      : `Longest hold: ${formatTime(longest)}${store.bestHold > longest ? ` · best ${formatTime(store.bestHold)}` : ''}.`;
+    finishSession({
+      title: isNewBest ? 'Done — new best' : 'Done',
+      stat: `${roundsLine} ${holdLine}`,
+    });
+  }
+}
+
+function finishSession(payload) {
+  releaseWakeLock();
+  if (session) session.active = false;
+  $('#complete-title').textContent = payload.title || 'Done';
+  $('#complete-stat').textContent = payload.stat || '';
+  showScreen('complete');
+}
+
+function endSessionEarly() {
+  if (session) session.active = false;
+  releaseWakeLock();
+  setOrbState('s-rest');
+  setOrbText();
+  goHome();
+}
+
+function goHome() {
+  if (session && session.active) { session.active = false; releaseWakeLock(); }
+  document.body.classList.remove('mode-calm', 'mode-charge');
+  setOrbState('s-rest');
+  setOrbText();
+  showScreen('home');
+}
+
+function repeatSession() {
+  if (currentMode === 'quick') beginQuickSigh();
+  else beginSession();
+}
+
+// ---------- Settings ----------
+function syncToggles() {
+  $('#toggle-audio').classList.toggle('on', !!store.audio);
+  $('#toggle-haptic').classList.toggle('on', !!store.haptic);
+}
+
+$$('.toggle').forEach(t => {
+  t.addEventListener('click', () => {
+    const key = t.dataset.toggle;
+    store[key] = !store[key];
+    saveStore();
+    syncToggles();
+    if (key === 'audio' && store.audio) {
+      primeAudio();
+      // Audible test ping so user knows it's working
+      setTimeout(() => tone(440, 0.18, 0.04), 50);
+    }
+    if (key === 'haptic' && store.haptic) buzz(20);
+  });
+});
+
+// ---------- Utility ----------
+function wait(ms) {
+  return new Promise(res => {
+    const start = Date.now();
+    const step = () => {
+      if (!session || !session.active) return res();
+      if (Date.now() - start >= ms) return res();
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+function formatTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+// ---------- Event delegation ----------
+document.addEventListener('click', e => {
+  const target = e.target.closest('[data-action]');
+  if (!target) return;
+  const action = target.dataset.action;
+  switch (action) {
+    case 'open-ready':   openReady(target.dataset.mode); break;
+    case 'go-home':      goHome(); break;
+    case 'open-settings': showScreen('settings'); break;
+    case 'begin':        beginSession(); break;
+    case 'quick-sigh':   beginQuickSigh(); break;
+    case 'end-session':  endSessionEarly(); break;
+    case 'repeat':       repeatSession(); break;
+    case 'reset-safety': store.safetyAcked = false; saveStore(); break;
+    case 'dismiss-hint': $('#install-hint').classList.remove('show'); store.installHintSeen = true; saveStore(); break;
+  }
+});
+
+// ---------- Boot ----------
+function isStandalone() {
+  return (window.navigator.standalone === true) ||
+    window.matchMedia('(display-mode: standalone)').matches;
+}
+function maybeShowInstallHint() {
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  if (isIOS && !isStandalone() && !store.installHintSeen) {
+    setTimeout(() => $('#install-hint').classList.add('show'), 1500);
+  }
+}
+
+updateTimeline();
+syncToggles();
+maybeShowInstallHint();
+showScreen('home');
+</script>
+</body>
+</html>
