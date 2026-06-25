@@ -1,22 +1,12 @@
 # Lever
 
-**Two breathing protocols. One decision. No subscription, no streaks, no third technique ever.**
+Two Huberman breathing protocols in one offline-capable page — physiological sigh
+to calm down, cyclic hyperventilation with retention to charge up. Pick one. No
+accounts, no streaks, no upsell.
 
-[**→ Try it: breathingcyclic.netlify.app**](https://breathingcyclic.netlify.app)
+**Live:** [breathingcyclic.netlify.app](https://breathingcyclic.netlify.app)
 
-A single-file web app that runs offline once loaded. The protocols are from Andrew Huberman's research — physiological sigh for calming down, cyclic hyperventilation with retention for charging up. That's the whole product.
-
----
-
-## Why this exists
-
-Most breathing apps fail in one of two ways. Either they're spa apps with twenty techniques, mood tracking, streaks, and a paywall — bloated to the point where the tool disappears under the product. Or they're stripped-down timers that don't teach the rhythm and don't take the user seriously when something matters.
-
-Lever takes the opposite stance — two protocols, one decision, no friction. Calm down or charge up. The app is closer to a flashlight than a journal.
-
-The user it's designed for already understands the science. They don't need to be sold on breathwork — they need a tool that respects their time and gets out of the way.
-
----
+Single HTML file (~46 KB). Runs offline once loaded.
 
 ## What it does
 
@@ -26,9 +16,15 @@ The user it's designed for already understands the science. They don't need to b
 | **Charge** | Cyclic hyperventilation — 20 deep breaths, exhale fully, hold lungs-empty as long as comfortable, recovery breath | Morning alertness, pre-workout, low energy |
 | **Quick sigh** | Three physiological sighs, 30 seconds | Right now, in pocket, no thinking |
 
-The home screen has two interactive cards plus the Quick Sigh shortcut. That's the entire app surface area outside session screens.
+Two cards on the home screen plus the Quick Sigh shortcut. That's the entire
+surface outside session screens.
 
----
+## Why only two
+
+Most breathing apps add twenty techniques, mood tracking, streaks, and a paywall.
+The stripped-down timers don't teach the rhythm. This is two protocols, one
+decision — closer to a flashlight than a journal. For someone who already knows
+the science and needs a tool that gets out of the way.
 
 ## Tech
 
@@ -39,8 +35,6 @@ The home screen has two interactive cards plus the Quick Sigh shortcut. That's t
 - **iOS audio** — primes `AudioContext` on user gesture so Safari's autoplay restriction doesn't silently block phase tones.
 - **iOS haptics** — uses the `<input type="checkbox" switch>` trick (Safari 17.4+) since Safari has no Vibration API.
 - **Wake Lock API** keeps the screen on during sessions.
-
----
 
 ## Run it
 
@@ -55,21 +49,13 @@ open index.html  # macOS
 
 To install on iPhone — open in Safari, tap Share, tap Add to Home Screen.
 
----
-
 ## Case study
 
-This repo is also a documented design and build story:
-
-- **[Design document](docs/design.md)** — the original spec, including the explicit list of features the app deliberately does not have
-- **[Build journal](docs/build-journal.md)** — how it shipped in one extended Claude Opus 4.7 session, including three real bugs and what they reveal about AI-collaborative coding
+- **[Design document](docs/design.md)** — original spec, including features deliberately excluded
+- **[Build journal](docs/build-journal.md)** — how it shipped, three real bugs, what they show about AI-collaborative coding
 - **[Screenshots](docs/screenshots/)** — home, session, settings
 
----
-
-## What this app deliberately does not have
-
-This list is the design. Anything below would be easy to add and would make the product worse.
+## Deliberately excluded
 
 - No streaks, badges, or gamification
 - No social features or sharing
@@ -81,24 +67,8 @@ This list is the design. Anything below would be easy to add and would make the 
 - No subscription
 - No push notifications by default
 
-The discipline of *not* shipping these is the product.
-
 ---
 
-## Authors
-
-Built by **Daniel Kitchen** ([The Diffusion Co.](https://thediffusion.co)) with **Claude** (Anthropic's Claude Opus 4.7).
-
-Daniel held the design vision and the veto on every "what if we added…" temptation. Claude wrote the code, sourced the iOS audio and haptic workarounds, and caught its own SVG `className` bug. The whole thing shipped — design through deployment — in one Claude.ai conversation.
-
-The build journal documents how the collaboration actually worked, including what each side held and where it broke.
-
----
-
-## License
-
-MIT. Use it, fork it, ship something better.
-
----
+MIT. Built by Daniel Kitchen.
 
 *Not medical advice. Cyclic hyperventilation should never be done in or near water, while driving, or by anyone with cardiovascular or seizure conditions for which hyperventilation is contraindicated.*
