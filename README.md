@@ -1,8 +1,10 @@
 # Lever
 
-Two Huberman breathing protocols in one offline-capable page — physiological sigh
-to calm down, cyclic hyperventilation with retention to charge up. Pick one. No
-accounts, no streaks, no upsell.
+The two most popular and effective breathing methods, built to work, when
+nothing else existed — a tool for someone who already knows the science and
+just needs it to get out of the way. Physiological sigh to calm down, cyclic
+hyperventilation with retention to charge up. Pick one. No accounts, no
+streaks, no upsell.
 
 **Live:** [breathingcyclic.netlify.app](https://breathingcyclic.netlify.app)
 
